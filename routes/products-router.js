@@ -9,9 +9,9 @@ const {
 const productsRouter = Router();
 
 productsRouter.get('/', getAllProducts);
-productsRouter.get('/:id', getProductPage);
 productsRouter.get('/new', getNewProductForm);
 productsRouter.post('/new', createNewProduct);
+productsRouter.get('/:id', getProductPage);
 
 module.exports = {
     productsRouter,
