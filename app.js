@@ -1,8 +1,7 @@
 const express = require('express');
 const path = require('node:path');
-const { indexRouter } = require('./routes/index-router.js')
-const { categoriesRouter } = require('./routes/categories-router.js')
-const { productsRouter } = require('./routes/products-router.js')
+const { indexRouter } = require('./routes/index-router.js');
+const { catalogRouter } = require('./routes/catalog-router.js');
 
 const app = express();
 const PORT = 3000;
@@ -14,8 +13,10 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-app.use('/categories', categoriesRouter);
-app.use('/products', productsRouter);
+app.use('/categories', catalogRouter);
+app.use('/products', (req, res) => {
+    res.redirect('/');
+});
 app.use('/', indexRouter);
 
 app.use('/', (err, req, res, next) => {
