@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Inconvenience Store | Add Category</title>
+</head>
+<body>
+    <%- include('./partials/nav.ejs', {displayHomepage: true}) %>
+    <main>
+        <form action="/categories/<%= locals.category.id %>/update" method="post">
+            <div>
+                <label for="categoryName">Name:</label>
+                <input
+                type="text"
+                id="categoryName"
+                name="categoryName"
+                value="<%= locals.category.category%>"
+                required>
+            </div>
+
+            <div>
+                <label for="categoryDescription">Description:</label>
+                <textarea
+                    name="categoryDescription"
+                    id="categoryDescription"
+                    placeholder="Describe the category in a few words"
+                    rows="10"
+                    style="resize:vertical;"
+                    required><%= locals.category.description%></textarea>
+            </div>
+
+            <button type="submit">Update category</button>
+        </form>
+    </main>
+</body>
+</html>

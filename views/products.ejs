@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Inconvenience Store</title>
+  </head>
+  <body>
+    <%- include('./partials/nav.ejs', {displayHomepage: true}) %>
+    <main>
+      <section>
+        <div>
+          <h2><%= locals.category.category %></h2>
+          <p><%= locals.category.description %></p>
+          <p><%= locals.products.length %> product<% if (locals.products.length != 1) { %>s<%} %></p>
+        </div>
+        
+        <div>
+          <a href="/categories/<%= locals.category.id%>/new">Add Product</a>
+        </div>
+          <% if(products.length !== 0) { %>
+            <table summary="all products in inventory" style="border-collapse:collapse; border:1px solid black">
+              <thead>
+                <tr>
+                  <th>PRODUCT</th>
+                  <th>PRICE</th>
+                  <th>QUANTITY</th>
+                  <th>AVAILABILITY</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% locals.products.forEach(product=> { %>
+                  <tr>
+                    <td style="padding: 0;"> <a style="display: block;" href="/categories/<%= locals.category.id %>/<%= product.id %>"><%= product.title %></a> </td>
+                    <td style="padding: 0;"> <a style="display: block;" href="/categories/<%= locals.category.id %>/<%= product.id %>" tabindex="-1"><%= product.price %></a> </td>
+                    <td style="padding: 0;"> <a style="display: block;" href="/categories/<%= locals.category.id %>/<%= product.id %>" tabindex="-1"><%= product.quantity %></a> </td>
+                    <td style="padding: 0;"> <a style="display: block;" href="/categories/<%= locals.category.id %>/<%= product.id %>" tabindex="-1"><% if (product.availability !== 'out of stock') { %> <%= product.availability %> <% } else { %> <%- include('./partials/out-of-stock.ejs') %> <% } %></a> </td>
+                  </tr>
+                <% }) %>
+
+              </tbody>
+            </table>
+          <% } else {%>
+            <p>Add products to get started</p>
+          <% } %>
+      </section>
+      <section>
+        <h3>Danger Zone</h3>
+        <div>
+            <span>
+                <div>
+                    <span>Delete this category</span>
+                    <div>Once you delete a category, all its products will be deleted as well. There is no going back from this action. Please be certain.</div>
+                </div>
+            </span>
+            <span>
+                <form action="/categories/<%= locals.category.id %>/delete" method="post">
+                    <button type="submit">Delete this category</button>
+                </form>
+            </span>
+        </div>
+        <div>
+            <span>Edit this category</span>
+            <span>
+                <a href="/categories/<%= locals.category.id %>/update">Edit this category</a>
+            </span>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
