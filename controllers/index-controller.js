@@ -11,7 +11,7 @@ async function getIndexPage(req, res) {
 };
 
 async function get404Page(req, res) {
-    res.render('404.ejs')
+    res.status(200).render('404.ejs')
 };
 
 module.exports = {

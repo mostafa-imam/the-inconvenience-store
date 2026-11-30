@@ -20,14 +20,13 @@ app.use('/products', (req, res) => {
 app.use('/', indexRouter);
 
 app.use('/', (err, req, res, next) => {
-    console.error(err.message);
-    res.status(500).send('check the console');
+    console.error(err);
+    res.status(500).render('internalServerError.ejs');
 });
 
 app.listen(PORT, localhost, (error) => {
-    if (error) {
-        console.error(error);
-        throw error;
-    }
     console.log(`server is running at http://${localhost}:${PORT}`);
-});
+}).on('error', (error) => {
+    console.error(error);
+    throw error;
+})
