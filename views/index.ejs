@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Inconvenience Store | Home Page</title>
+  </head>
+  <body>
+    <%- include('./partials/nav.ejs', { displayHomepage: false }) %>
+    <main>
+      <div>
+          <h1>Browse by category</h1>
+          <p>We are <%- include('./partials/out-of-stock.ejs') %></p>
+      </div>
+      <div>
+        <a href="/categories/new">Add Category</a>
+      </div>
+      <ul>
+        <% locals.categories.forEach( (category) => { %>
+          <li>
+            <a href='/categories/<%= category.id %>' >
+              <p><%= category.category %></p>
+              <p><%= category.description %></p>
+              <p>products: <%= category.number_of_products %></p>
+            </a>
+          </li>
+        <% })%>
+      </ul>
+    </main>
+  </body>
+</html>

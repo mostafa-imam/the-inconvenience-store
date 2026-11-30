@@ -1,5 +1,13 @@
+const {
+    getCategoriesAndNumberOfProductsInThem
+} = require('../db/queries.js');
+
 async function getIndexPage(req, res) {
-    res.render('index.ejs');
+    const categories = await getCategoriesAndNumberOfProductsInThem()
+
+    res.render('index.ejs', {
+        categories: categories,
+    });
 };
 
 async function get404Page(req, res) {
