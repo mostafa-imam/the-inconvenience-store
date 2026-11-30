@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Inconvenience Store</title>
+  </head>
+  <body>
+    <%- include('./partials/nav.ejs', {displayHomepage: true}) %>
+    <main>
+      <h1><%= locals.product.title %></h1>
+      <section>
+        <div>
+            <h2>Product details</h2>
+            <% if (locals.product.availability !== 'out of stock') { %> <%= locals.product.availability %> <% } else { %> <%- include('./partials/out-of-stock.ejs') %> <% } %>
+        </div>
+        <div>
+            <span>Description</span>
+            <span><%= locals.product.description %></span>
+        </div>
+        <div>
+            <span>Manufacturer</span>
+            <span><%= locals.product.manufacturer %></span>
+        </div>
+        <div>
+            <span>Category</span>
+            <span><%= locals.category.category%></span>
+        </div>
+        <div>
+            <span>Price</span>
+            <span><%= locals.product.price %></span>
+        </div>
+        <div>
+            <span>Stock Quantity</span>
+            <span><%= locals.product.quantity %></span>
+        </div>
+        <div>
+            <span>Weight</span>
+            <span><%= locals.product.weight_g %>g</span>
+        </div>
+      </section>
+      <section>
+        <h3>Danger Zone</h3>
+        <div>
+            <span>
+                <div>
+                    <span>Delete this product</span>
+                    <div>Once you delete a product, there is no going back. Please be certain.</div>
+                </div>
+            </span>
+            <span>
+                <form action="/categories/<%= locals.category.id %>/<%= locals.product.id %>/delete" method="post">
+                    <button type="submit">Delete this product</button>
+                </form>
+            </span>
+        </div>
+        <div>
+            <span>Edit this product</span>
+            <span>
+                <a href="/categories/<%= locals.category.id %>/<%= locals.product.id %>/update">Edit this product</a>
+            </span>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
