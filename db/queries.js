@@ -1,32 +1,32 @@
 const { pool } = require('./pool.js');
 
 /* ----------------------------- categories ----------------------------- */
-async function createCategory(name) {
-    await pool.query('INSERT INTO categories (category) VALUES ($1);', [name]);
+async function createCategory(name, description) {
+    await pool.query('INSERT INTO categories (category, description) VALUES ($1, $2);', [name, description]);
 };
 
 async function getCategoryById(id) {
     const { rows } = await pool.query('SELECT * FROM categories WHERE id=$1;', [id]);
-    return rows;
+    return rows[0];
 };
 
 async function getCategoryByName(name) {
     const { rows } = await pool.query('SELECT * FROM categories WHERE category=$1;', [name]);
-    return rows;
+    return rows[0];
 };
 
-async function getAllCategories() {
-    const { rows } = await pool.query('SELECT * FROM categories;');
-    return rows;
-}
-
-async function getAllProductsByCategoryID(id) {
+async function getAllProductsInACategoryByTheirCategoryId(id) {
     const { rows } = await pool.query('SELECT * FROM products WHERE category_id=$1;', [id]);
     return rows;
 };
 
-async function updateCategory(id, name) {
-    await pool.query('UPDATE categories SET category=$2 WHERE id=$1;', [id, name])
+async function getCategoriesAndNumberOfProductsInThem() {
+    const { rows } = await pool.query("SELECT categories.id, categories.category, COUNT(products.id) AS number_of_products, categories.description AS description FROM categories LEFT JOIN products ON products.category_id=categories.id GROUP BY categories.category, categories.description, categories.id;");
+    return rows;
+}
+
+async function updateCategory(id, name, description) {
+    await pool.query('UPDATE categories SET category=$2, description=$3 WHERE id=$1;', [id, name, description])
 };
 
 async function deleteCategoryID(id) {
@@ -34,22 +34,17 @@ async function deleteCategoryID(id) {
 };
 
 /* ----------------------------- products ----------------------------- */
-async function addProduct(title, quantity, price, weight_g, category_id, manufacturer) {
-    await pool.query("INSERT INTO products (title, quantity, price, weight_g, category_id, manufacturer) VALUES($1, $2, $3, $4, $5, $6);", [title, quantity, price, weight_g, category_id, manufacturer]);
+async function addProduct(title, quantity, price, weight_g, category_id, manufacturer, description) {
+    await pool.query("INSERT INTO products (title, quantity, price, weight_g, category_id, manufacturer, description) VALUES($1, $2, $3, $4, $5, $6, $7);", [title, quantity, price, weight_g, category_id, manufacturer, description]);
 };
 
 async function getProductByID(id) {
     const { rows } = await pool.query('SELECT * FROM products WHERE id=$1;', [id])
-    return rows;
+    return rows[0];
 }
 
-async function getAllProducts() {
-    const { rows } = await pool.query('SELECT * FROM products;');
-    return rows;
-};
-
-async function updateProductByID(id, title, quantity, price, weight_g, category_id, manufacturer) {
-    await pool.query("UPDATE products SET title=$2, quantity=$3, price=$4, weight_g=$5, category_id=$6, manufacturer=$7 WHERE id=$1;", [id, title, quantity, price, weight_g, category_id, manufacturer])
+async function updateProductByID(id, title, quantity, price, weight_g, category_id, manufacturer, description) {
+    await pool.query("UPDATE products SET title=$2, quantity=$3, price=$4, weight_g=$5, category_id=$6, manufacturer=$7, description=$8 WHERE id=$1;", [id, title, quantity, price, weight_g, category_id, manufacturer, description])
 };
 
 async function deleteProductByID(id) {
@@ -57,16 +52,15 @@ async function deleteProductByID(id) {
 };
 
 module.exports = {
-    createCategory,
     getCategoryById,
+    getAllProductsInACategoryByTheirCategoryId,
     getCategoryByName,
-    getAllCategories,
-    getAllProductsByCategoryID,
-    updateCategory,
-    deleteCategoryID,
-    addProduct,
+    createCategory,
     getProductByID,
-    getAllProducts,
+    addProduct,
     updateProductByID,
     deleteProductByID,
+    deleteCategoryID,
+    updateCategory,
+    getCategoriesAndNumberOfProductsInThem,
 }
