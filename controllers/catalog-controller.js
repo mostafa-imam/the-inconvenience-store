@@ -16,6 +16,88 @@ const {
     validationResult,
     body } = require('express-validator');
 
+/* ----------------------------- data validation -----------------------------  */
+const validateProducts = [
+    body("productTitle")
+        .trim()
+        .notEmpty()
+        .withMessage(`Product name cannot be empty.`)
+        .bail()
+        .isLength({ min: 1, max: 255 })
+        .withMessage("Product name must be at least 1 character long and not exceed 255 characters.")
+        .bail()
+        .matches(/^[\p{L}\p{N}\s.,'&()\/-]+$/u)
+        .withMessage("Product name contains invalid characters."),
+    body("productManufacturer")
+        .trim()
+        .notEmpty()
+        .withMessage(`Manufacturer name cannot be empty.`)
+        .bail()
+        .isLength({ min: 1, max: 255 })
+        .withMessage("Manufacturer name must be at least 1 character long and not exceed 255 characters.")
+        .bail()
+        .matches(/^[\p{L}\p{N}\s.,'&()\/-]+$/u)
+        .withMessage("Manufacturer name contains invalid characters."),
+    body("productDescription")
+        .trim()
+        .notEmpty()
+        .withMessage(`Product description cannot be empty.`)
+        .bail()
+        .isLength({ min: 1, max: 1000 })
+        .withMessage("Product description must be at least 1 character long and not exceed 1000 characters.")
+        .bail()
+        .matches(/^[\p{L}\p{N}\s.,'&()\/-]+$/u)
+        .withMessage("Product description contains invalid characters."),
+    body("productQuantity")
+        .notEmpty()
+        .withMessage("Product quantity cannot be empty.")
+        .bail()
+        .isInt({ min: 1 })
+        .withMessage("Product quantity can only contain numbers.")
+        .bail()
+        .toInt(),
+    body("productPrice")
+        .notEmpty()
+        .withMessage("Product price cannot be empty.")
+        .bail()
+        .isFloat({ min: 0 })
+        .withMessage("Product price can only contain numbers.")
+        .bail()
+        .toFloat(),
+    body("productWeight")
+        .notEmpty()
+        .withMessage("Product weight cannot be empty.")
+        .bail()
+        .isFloat({ min: 0 })
+        .withMessage("Product weight can only contain numbers.")
+        .bail()
+        .toFloat(),
+];
+
+const validateCategories = [
+    body("categoryName")
+        .trim()
+        .notEmpty()
+        .withMessage(`Category name cannot be empty.`)
+        .bail()
+        .isLength({ min: 1, max: 255 })
+        .withMessage("Category name must be at least 1 character long and not exceed 255 characters.")
+        .bail()
+        .matches(/^[\p{L}\p{N}\s.,'&()\/-]+$/u)
+        .withMessage("Category name contains invalid characters."),
+    body("categoryDescription")
+        .trim()
+        .notEmpty()
+        .withMessage(`Category description cannot be empty.`)
+        .bail()
+        .isLength({ min: 1, max: 1000 })
+        .withMessage("Category description must be at least 1 character long and not exceed 1000 characters.")
+        .bail()
+        .matches(/^[\p{L}\p{N}\s.,'&()\/-]+$/u)
+        .withMessage("Category description contains invalid characters."),
+];
+
+
 /* ----------------------------- categories -----------------------------  */
 
 async function categoryGet(req, res) {
@@ -36,19 +118,40 @@ async function categoryGet(req, res) {
 };
 
 async function newCategoryGet(req, res) {
-    res.render("add-category-form.ejs");
+    res.render("add-category-form.ejs", {
+        errors: [],
+        values: {},
+    });
 };
 
-async function newCategoryPost(req, res) {
-    const categoryName = req.body.categoryName;
-    const categoryDescription = req.body.categoryDescription;
+const newCategoryPost = [
+    validateCategories,
+    async (req, res) => {
+        const errors = validationResult(req);
 
-    await createCategory(categoryName, categoryDescription);
+        if (!errors.isEmpty()) {
+            const values = {
+                categoryName: req.body.categoryName,
+                categoryDescription: req.body.categoryDescription,
+            };
 
-    const category = await getCategoryByName(categoryName);
+            res.status(400).render('add-category-form.ejs', {
+                errors: errors.array(),
+                values: values,
+            });
 
-    res.redirect(`/categories/${category.id}`);
-};
+            return;
+        }
+
+        const { categoryName, categoryDescription } = matchedData(req);
+
+        await createCategory(categoryName, categoryDescription);
+
+        const category = await getCategoryByName(categoryName);
+
+        res.redirect(`/categories/${category.id}`);
+    }
+]
 
 async function deleteCategoryPost(req, res) {
     const categoryId = req.params.categoryId;
@@ -62,21 +165,50 @@ async function updateCategoryGet(req, res) {
     const categoryId = req.params.categoryId;
     const category = await getCategoryById(categoryId);
 
+    if (!category) {
+        res.redirect('/');
+        return;
+    }
+
+    const values = {
+        categoryName: category.category,
+        categoryDescription: category.description,
+    };
+
     res.render('update_category_form.ejs', {
-        category: category,
+        categoryId: categoryId,
+        errors: [],
+        values: values,
     })
 };
 
-async function updateCategoryPost(req, res) {
-    const categoryId = req.params.categoryId;
-    const categoryName = req.body.categoryName;
-    const categoryDescription = req.body.categoryDescription;
+const updateCategoryPost = [
+    validateCategories,
+    async (req, res) => {
+        const categoryId = req.params.categoryId;
+        const errors = validationResult(req);
 
-    await updateCategory(categoryId, categoryName, categoryDescription);
+        if (!errors.isEmpty()) {
+            const values = {
+                categoryName: req.body.categoryName,
+                categoryDescription: req.body.categoryDescription,
+            }
 
-    res.redirect(`/categories/${categoryId}`);
+            res.status(400).render("update_category_form.ejs", {
+                categoryId: categoryId,
+                errors: errors.array(),
+                values: values,
+            });
 
-};
+            return;
+        }
+
+        const { categoryName, categoryDescription } = matchedData(req);
+        await updateCategory(categoryId, categoryName, categoryDescription);
+        res.redirect(`/categories/${categoryId}`);
+    }
+]
+
 
 /* ----------------------------- products -----------------------------  */
 

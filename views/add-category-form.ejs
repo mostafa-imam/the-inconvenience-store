@@ -8,21 +8,31 @@
 <body>
     <%- include('./partials/nav.ejs', {displayHomepage: true}) %>
     <main>
+        <ul>
+            <% locals.errors.forEach(error => { %>
+                <li><%= error.msg %></li>
+            <% }); %>
+        </ul>
         <form action="/categories/new" method="post">
             <div>
-                <label for="categoryName">Name:</label>
-                <input type="text" id="categoryName" name="categoryName" required>
+                <label for="categoryName">Name* </label>
+                <input
+                type="text"
+                id="categoryName"
+                name="categoryName"
+                value="<%= locals.values.categoryName %>"
+                required>
             </div>
 
             <div>
-                <label for="categoryDescription">Description:</label>
+                <label for="categoryDescription">Description*</label>
                 <textarea
                     name="categoryDescription"
                     id="categoryDescription"
                     placeholder="Describe the category in a few words"
                     rows="10"
                     style="resize:vertical;"
-                    required></textarea>
+                    required><%= locals.values.categoryDescription %></textarea>
             </div>
 
             <button type="submit">Create category</button>
