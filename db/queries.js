@@ -33,6 +33,13 @@ async function deleteCategoryID(id) {
     await pool.query('DELETE FROM categories WHERE id=$1;', [id]);
 };
 
+async function doesCategoryExists(name, excludeId = null) {
+    const { rowCount } = await pool.query(
+        'SELECT 1 FROM categories WHERE category=$1 AND ($2::int IS NULL OR id <> $2) LIMIT 1;',
+        [name, excludeId]
+    );
+    return rowCount > 0;
+}
 /* ----------------------------- products ----------------------------- */
 async function addProduct(title, quantity, price, weight_g, category_id, manufacturer, description) {
     await pool.query("INSERT INTO products (title, quantity, price, weight_g, category_id, manufacturer, description) VALUES($1, $2, $3, $4, $5, $6, $7);", [title, quantity, price, weight_g, category_id, manufacturer, description]);
@@ -51,6 +58,14 @@ async function deleteProductByID(id) {
     await pool.query('DELETE FROM products WHERE id=$1;', [id]);
 };
 
+async function doesProductExists(name, excludeId = null) {
+    const { rowCount } = await pool.query(
+        'SELECT 1 FROM products WHERE title=$1 AND ($2::int IS NULL OR id <> $2) LIMIT 1;',
+        [name, excludeId]
+    );
+    return rowCount > 0;
+}
+
 module.exports = {
     getCategoryById,
     getAllProductsInACategoryByTheirCategoryId,
@@ -63,4 +78,6 @@ module.exports = {
     deleteCategoryID,
     updateCategory,
     getCategoriesAndNumberOfProductsInThem,
+    doesCategoryExists,
+    doesProductExists,
 }
