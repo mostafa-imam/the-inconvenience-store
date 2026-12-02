@@ -8,23 +8,31 @@
   <body>
     <%- include('./partials/nav.ejs', {displayHomepage: true}) %>
     <main>
+      <% if (locals.errors) { %>
+        <ul>
+          <% locals.errors.forEach(error=>{ %>
+            <li><%= error.msg %></li>
+          <% }) %>
+        </ul>
+      <% } %>
       <form action="/categories/<%= locals.category.id%>/new" method="post">
         <div>
-          <label for="productTitle">Name</label>
+          <label for="productTitle">Name*</label>
           <input
             type="text"
             name="productTitle"
             id="productTitle"
+            value="<%= locals.values.productTitle %>"
             required
           />
         </div>
 
         <div>
-          <label for="productCategory">Category:</label>
+          <label for="productCategory">Category*</label>
           <input
             type="text"
-            name="categoryTitle"
-            id="categoryTitle"
+            name="productCategory"
+            id="productCategory"
             value="<%= locals.category.category%>"
             disabled
             required
@@ -32,47 +40,51 @@
         </div>
 
         <div>
-          <label for="productQuantity">Quantity</label>
+          <label for="productQuantity">Quantity*</label>
           <input
           type="number"
           name="productQuantity"
           id="productQuantity"
+          value="<%= locals.values.productQuantity %>"
           required />
         </div>
 
         <div>
-          <label for="productPrice">Price</label>
+          <label for="productPrice">Price*</label>
           <input
           type="number"
           name="productPrice"
           id="productPrice"
+          value="<%= locals.values.productPrice %>"
           required />
         </div>
 
         <div>
-          <label for="productWeight">Weight</label>
+          <label for="productWeight">Weight*</label>
           <input
           type="number"
           name="productWeight"
           id="productWeight"
+          value="<%= locals.values.productWeight %>"
           required />
         </div>
 
         <div>
-          <label for="productManufacturer">Manufacturer</label>
+          <label for="productManufacturer">Manufacturer*</label>
           <input
           type="text"
           name="productManufacturer"
           id="productManufacturer"
+          value="<%= locals.values.productManufacturer %>"
           required />
         </div>
 
         <div>
-            <label for="productDescription">Product description</label>
+            <label for="productDescription">Description*</label>
             <textarea
             name="productDescription"
             id="productDescription"
-            required></textarea>
+            required><%= locals.values.productDescription %></textarea>
         </div>
 
         <button type="submit">Add product</button>

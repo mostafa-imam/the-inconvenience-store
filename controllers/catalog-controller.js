@@ -9,6 +9,8 @@ const {
     deleteProductByID,
     deleteCategoryID,
     updateCategory,
+    doesCategoryExists,
+    doesProductExists,
 } = require('../db/queries.js');
 
 const {
@@ -97,7 +99,6 @@ const validateCategories = [
         .withMessage("Category description contains invalid characters."),
 ];
 
-
 /* ----------------------------- categories -----------------------------  */
 
 async function categoryGet(req, res) {
@@ -107,7 +108,7 @@ async function categoryGet(req, res) {
     if (!category) {
         res.redirect('/');
         return;
-    }
+    };
 
     const products = await getAllProductsInACategoryByTheirCategoryId(id);
 
@@ -129,11 +130,12 @@ const newCategoryPost = [
     async (req, res) => {
         const errors = validationResult(req);
 
+        const values = {
+            categoryName: req.body.categoryName,
+            categoryDescription: req.body.categoryDescription,
+        };
+
         if (!errors.isEmpty()) {
-            const values = {
-                categoryName: req.body.categoryName,
-                categoryDescription: req.body.categoryDescription,
-            };
 
             res.status(400).render('add-category-form.ejs', {
                 errors: errors.array(),
@@ -144,6 +146,16 @@ const newCategoryPost = [
         }
 
         const { categoryName, categoryDescription } = matchedData(req);
+
+        if (await doesCategoryExists(categoryName)) {
+            res.status(400).render('add-category-form.ejs', {
+                errors: [{
+                    msg: 'Category name already exists. Please try a different name.',
+                }],
+                values: values,
+            });
+            return;
+        };
 
         await createCategory(categoryName, categoryDescription);
 
@@ -188,12 +200,12 @@ const updateCategoryPost = [
         const categoryId = req.params.categoryId;
         const errors = validationResult(req);
 
-        if (!errors.isEmpty()) {
-            const values = {
-                categoryName: req.body.categoryName,
-                categoryDescription: req.body.categoryDescription,
-            }
+        const values = {
+            categoryName: req.body.categoryName,
+            categoryDescription: req.body.categoryDescription,
+        }
 
+        if (!errors.isEmpty()) {
             res.status(400).render("update_category_form.ejs", {
                 categoryId: categoryId,
                 errors: errors.array(),
@@ -204,6 +216,18 @@ const updateCategoryPost = [
         }
 
         const { categoryName, categoryDescription } = matchedData(req);
+
+        if (await doesCategoryExists(categoryName, categoryId)) {
+            res.status(400).render('update_category_form.ejs', {
+                errors: [{
+                    msg: 'Category name already exists. Please try a different name.',
+                }],
+                values: values,
+                categoryId: categoryId,
+            });
+            return;
+        };
+
         await updateCategory(categoryId, categoryName, categoryDescription);
         res.redirect(`/categories/${categoryId}`);
     }
@@ -215,7 +239,6 @@ const updateCategoryPost = [
 async function productGet(req, res) {
     const productId = req.params.productId;
     const product = await getProductByID(productId);
-
 
     if (!product) {
         res.redirect('/');
@@ -235,25 +258,75 @@ async function newProductGet(req, res) {
     const categoryId = req.params.id;
     const category = await getCategoryById(categoryId);
 
+    if (!category) {
+        res.redirect('/');
+        return;
+    };
+
     res.render('add-product-form.ejs', {
         category: category,
+        values: {},
+        errors: [],
     });
 };
 
-async function newProductPost(req, res) {
-    const categoryId = req.params.id;
+const newProductPost = [
+    validateProducts,
+    async (req, res) => {
+        const categoryId = req.params.id;
+        const category = await getCategoryById(categoryId);
 
-    const title = req.body.productTitle;
-    const quantity = req.body.productQuantity;
-    const price = req.body.productPrice;
-    const weight_g = req.body.productWeight;
-    const manufacturer = req.body.productManufacturer;
-    const description = req.body.productDescription;
+        if (!category) {
+            res.redirect('/');
+            return;
+        };
 
-    await addProduct(title, quantity, price, weight_g, categoryId, manufacturer, description);
+        const errors = validationResult(req);
 
-    res.redirect(`/categories/${categoryId}`);
-};
+        const values = {
+            productTitle: req.body.productTitle,
+            productQuantity: req.body.productQuantity,
+            productPrice: req.body.productPrice,
+            productWeight: req.body.productWeight,
+            productManufacturer: req.body.productManufacturer,
+            productDescription: req.body.productDescription,
+        };
+
+        if (!errors.isEmpty()) {
+            res.status(400).render('add-product-form.ejs', {
+                errors: errors.array(),
+                category: category,
+                values: values,
+            });
+
+            return;
+        };
+
+        const {
+            productTitle,
+            productQuantity,
+            productPrice,
+            productWeight,
+            productManufacturer,
+            productDescription,
+        } = matchedData(req);
+
+        if (await doesProductExists(productTitle)) {
+            res.status(400).render('add-product-form.ejs', {
+                errors: [{
+                    msg: 'Product name already exists. Please try a different name.',
+                }],
+                values: values,
+                category: category,
+            });
+            return;
+        };
+
+        await addProduct(productTitle, productQuantity, productPrice, productWeight, categoryId, productManufacturer, productDescription);
+
+        res.redirect(`/categories/${categoryId}`);
+    }
+]
 
 async function deleteProductPost(req, res) {
     const productId = req.params.productId;
@@ -268,32 +341,89 @@ async function updateProductGet(req, res) {
     const categoryId = req.params.categoryId;
     const category = await getCategoryById(categoryId);
 
+    if (!category) {
+        res.redirect('/');
+        return;
+    };
+
     const productId = req.params.productId;
     const product = await getProductByID(productId);
 
+    if (!product) {
+        res.redirect('/');
+        return;
+    };
+
     res.render('update_product_form.ejs', {
         category: category,
-        product: product,
+        productId: productId,
+        values: product,
+        errors: [],
     })
 };
 
-async function updateProductPost(req, res) {
-    const categoryId = req.params.categoryId;
+const updateProductPost = [
+    validateProducts,
+    async (req, res) => {
+        const categoryId = req.params.categoryId;
+        const category = await getCategoryById(categoryId);
 
-    const productId = req.params.productId;
+        if (!category) {
+            res.redirect('/');
+            return;
+        };
 
-    const title = req.body.productTitle;
-    const quantity = req.body.productQuantity;
-    const price = req.body.productPrice;
-    const weight_g = req.body.productWeight;
-    const manufacturer = req.body.productManufacturer;
-    const description = req.body.productDescription;
+        const productId = req.params.productId;
 
-    await updateProductByID(productId, title, quantity, price, weight_g, categoryId, manufacturer, description);
+        const errors = validationResult(req);
 
-    res.redirect(`/categories/${categoryId}`);
+        const values = {
+            title: req.body.productTitle,
+            quantity: req.body.productQuantity,
+            price: req.body.productPrice,
+            weight_g: req.body.productWeight,
+            manufacturer: req.body.productManufacturer,
+            description: req.body.productDescription,
+        };
 
-};
+        if (!errors.isEmpty()) {
+            res.status(400).render('update_product_form.ejs', {
+                category: category,
+                productId: productId,
+                values: values,
+                errors: errors.array(),
+            });
+
+            return;
+        };
+
+        const {
+            productTitle,
+            productQuantity,
+            productPrice,
+            productWeight,
+            productManufacturer,
+            productDescription,
+        } = matchedData(req);
+
+        if (await doesProductExists(productTitle, productId)) {
+            res.status(400).render('update_product_form.ejs', {
+                errors: [{
+                    msg: 'Product name already exists. Please try a different name.',
+                }],
+                values: values,
+                category: category,
+                productId: productId,
+            });
+            return;
+        };
+
+        await updateProductByID(productId, productTitle, productQuantity, productPrice, productWeight, categoryId, productManufacturer, productDescription);
+
+        res.redirect(`/categories/${categoryId}`);
+
+    }
+];
 
 module.exports = {
     categoryGet,
